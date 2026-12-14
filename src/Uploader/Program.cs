@@ -24,4 +24,5 @@ app.OnOpen += (_, e) =>
     foreach (var file in e.Files)
         if (file.GetUri() is { } uri && uri.StartsWith(OAuth.CallbackScheme + ":", StringComparison.Ordinal)) target.CompleteLogin(uri);
 };
-return app.RunWithSynchronizationContext(args);
+// GApplication, C'deki argv gibi ilk öğeyi program adı sayar; onsuz ilk bağımsız değişken (dönüş adresi) yutulur.
+return app.RunWithSynchronizationContext(["commons-diversified-uploader", .. args]);
