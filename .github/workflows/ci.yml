@@ -71,7 +71,7 @@ jobs:
           cat build/open.log; echo ---; cat build/open2.log; echo ---
           sudo dmesg | grep -i "denied" | grep -i commons | tail -20 || true
           sudo journalctl -b --no-pager | grep -i "apparmor.*DENIED.*commons-diversified" | tail -20 || true
-          grep -q "Opened with 1 address" build/open.log
+          grep -q "Sign-in address received" build/open.log
       - uses: actions/upload-artifact@v4
         if: always()
         with:

@@ -35,14 +35,6 @@ platforms:
   amd64:
   arm64:
 
-slots:
-  # Lets the running app own its name on the session bus, so the browser can
-  # hand the sign-in result to the window that is already open.
-  session-name:
-    interface: dbus
-    bus: session
-    name: tr.tall.CommonsDiversifiedUploader
-
 apps:
   commons-diversified-uploader:
     command: opt/commons-diversified-uploader/commons-diversified-uploader
@@ -50,7 +42,6 @@ apps:
     desktop: usr/share/applications/tr.tall.CommonsDiversifiedUploader.desktop
     common-id: tr.tall.CommonsDiversifiedUploader
     plugs: [home, removable-media, network, password-manager-service]
-    slots: [session-name]
     environment:
       # Outside the per-revision data, so a refresh does not copy the 1 GB model.
       CDU_MODEL_DIR: $SNAP_USER_COMMON/models/Florence-2-base-ft
