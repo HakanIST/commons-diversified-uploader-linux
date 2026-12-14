@@ -51,19 +51,24 @@ jobs:
           sudo snap install --dangerous build/*.snap
           snap connections commons-diversified-uploader
           cat /var/lib/snapd/desktop/applications/commons-diversified-uploader_*.desktop
+          # snap run needs a systemd user session to track the app.
+          sudo loginctl enable-linger "$USER"
+          sleep 3
+          echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
+          echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
       - name: Snap screenshots
         run: packaging/screenshots.sh snap build/screenshots-snap
       - name: Sign-in hand-over in the snap
         run: |
           # A second launch with the callback address must reach the window that is already open.
-          xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- sh -c '
+          xvfb-run -a -s "-screen 0 1280x860x24" sh -c '
             GSK_RENDERER=cairo GDK_BACKEND=x11 snap run commons-diversified-uploader > build/open.log 2>&1 &
             pid=$!
             sleep 8
             GDK_BACKEND=x11 timeout 20 snap run commons-diversified-uploader "tr.tall.commonsdiversifieduploader://callback?code=test&state=test" || true
             sleep 2
             kill $pid 2>/dev/null || true'
-          cat build/open.log
+          cat build/open.log build/screenshots-snap/upload-en.log
           grep -q "Opened with 1 address" build/open.log
       - uses: actions/upload-artifact@v4
         if: always()

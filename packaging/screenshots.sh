@@ -4,8 +4,9 @@
 # Usage: packaging/screenshots.sh <app-directory | snap> <output-directory>
 # With "snap" the installed snap is run; its sample photos go under $HOME, which a confined app can read.
 set -eu
-if [ "$1" = snap ]; then app="snap run commons-diversified-uploader"; photos=$(mktemp -d "$HOME/cdu-shots.XXXXXX")
-else app="\"$1/commons-diversified-uploader\""; photos=$(mktemp -d); fi
+# A snap needs the systemd user session and its bus (snap run puts the app in a scope), so no private bus there.
+if [ "$1" = snap ]; then app="snap run commons-diversified-uploader"; photos=$(mktemp -d "$HOME/cdu-shots.XXXXXX"); bus=""
+else app="\"$1/commons-diversified-uploader\""; photos=$(mktemp -d); bus="dbus-run-session --"; fi
 out="$2"
 mkdir -p "$out"
 for i in 1 2 3 4 5; do
@@ -14,7 +15,7 @@ done
 shot() { # <name> <seconds> <env…>
   name="$1"; seconds="$2"; shift 2
   env "$@" GSK_RENDERER=cairo GDK_BACKEND=x11 XDG_CACHE_HOME="$photos/.cache" XDG_CONFIG_HOME="$photos/.config" \
-    xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- sh -c "
+    xvfb-run -a -s "-screen 0 1280x860x24" $bus sh -c "
       $app > \"$out/$name.log\" 2>&1 &
       pid=\$!
       sleep $seconds
