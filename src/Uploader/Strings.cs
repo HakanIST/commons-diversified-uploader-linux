@@ -57,6 +57,9 @@ internal static class Strings
         // Yükleme
         ["yüklenecek"] = "to upload", ["yüklendi"] = "uploaded", ["hatalı"] = "failed", ["hariç tutuldu"] = "excluded",
         ["Kategorileri ve dosya adlarını denetle"] = "Check categories and file names",
+        ["Konum bilgisini (GPS) dosyalardan çıkar"] = "Remove location (GPS) from the files",
+        ["Klasördeki özgün dosyalar değişmez. Konum yalnızca JPEG dosyalarından çıkarılabilir."] = "The original files in the folder are not changed. Location can only be removed from JPEG files.",
+        ["{0} yarım kalan yükleme kaldığı yerden sürecek."] = "{0} interrupted uploads will continue where they stopped.",
         ["{0} fotoğrafı yükle"] = "Upload {0} photos", ["Örnek sayfa metni: {0}"] = "Sample page text: {0}", ["Sonuçlar"] = "Results",
         ["{0} fotoğraf {1} hesabıyla Wikimedia Commons'a herkese açık olarak yüklenecek."] = "{0} photos will be uploaded publicly to Wikimedia Commons with the account {1}.",
         ["Yükle"] = "Upload", ["Vazgeç"] = "Cancel",

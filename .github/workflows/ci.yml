@@ -42,6 +42,39 @@ jobs:
           sudo apt-get install -y ./build/*.deb xvfb dbus imagemagick adwaita-icon-theme fonts-cantarell
       - name: Screenshots
         run: packaging/screenshots.sh /opt/commons-diversified-uploader build/screenshots
+      - name: Snap
+        run: |
+          sudo snap install snapcraft --classic
+          packaging/build-snap.sh ${{ matrix.arch }} ${{ steps.version.outputs.value }}
+      - name: Install the snap
+        run: |
+          sudo snap install --dangerous build/*.snap
+          snap connections commons-diversified-uploader
+          cat /var/lib/snapd/desktop/applications/commons-diversified-uploader_*.desktop
+      - name: Snap screenshots
+        run: packaging/screenshots.sh snap build/screenshots-snap
+      - name: Sign-in hand-over in the snap
+        run: |
+          # A second launch with the callback address must reach the window that is already open.
+          xvfb-run -a -s "-screen 0 1280x860x24" dbus-run-session -- sh -c '
+            GSK_RENDERER=cairo GDK_BACKEND=x11 snap run commons-diversified-uploader > build/open.log 2>&1 &
+            pid=$!
+            sleep 8
+            GDK_BACKEND=x11 timeout 20 snap run commons-diversified-uploader "tr.tall.commonsdiversifieduploader://callback?code=test&state=test" || true
+            sleep 2
+            kill $pid 2>/dev/null || true'
+          cat build/open.log
+          grep -q "Opened with 1 address" build/open.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: commons-diversified-uploader-${{ matrix.arch }}-snap
+          path: build/*.snap
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: screenshots-snap-${{ matrix.arch }}
+          path: build/screenshots-snap
       - uses: actions/upload-artifact@v4
         with:
           name: commons-diversified-uploader-${{ matrix.arch }}-deb

@@ -65,6 +65,23 @@ internal sealed partial class MainWindow
         actions.Append(upload);
         _uploadPage.Append(actions);
 
+        var options = Adw.PreferencesGroup.New();
+        var strip = Adw.SwitchRow.New();
+        strip.SetTitle(T("Konum bilgisini (GPS) dosyalardan çıkar"));
+        strip.SetSubtitle(T("Klasördeki özgün dosyalar değişmez. Konum yalnızca JPEG dosyalarından çıkarılabilir."));
+        strip.SetActive(_session.StripLocation);
+        strip.SetSensitive(!_busy);
+        strip.OnNotify += (_, e) =>
+        {
+            if (e.Pspec.GetName() != "active" || strip.GetActive() == _session.StripLocation) return;
+            _session.Project.Match.StripLocation = strip.GetActive();
+            _session.Touch();
+        };
+        options.Add(strip);
+        var resumable = ready.Count(r => r.Pending);
+        if (resumable > 0) options.SetDescription(T("{0} yarım kalan yükleme kaldığı yerden sürecek.", resumable));
+        _uploadPage.Append(options);
+
         if (_check is { } check)
         {
             var box = VBox(4);

@@ -20,6 +20,7 @@ app.OnActivate += (_, _) => Show();
 app.OnOpen += (_, e) =>
 {
     var target = Show();
+    Console.Error.WriteLine($"Opened with {e.Files.Length} address(es)");
     foreach (var file in e.Files)
         if (file.GetUri() is { } uri && uri.StartsWith(OAuth.CallbackScheme + ":", StringComparison.Ordinal)) target.CompleteLogin(uri);
 };

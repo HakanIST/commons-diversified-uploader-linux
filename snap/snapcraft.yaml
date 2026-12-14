@@ -1,0 +1,75 @@
+name: commons-diversified-uploader
+title: Commons Diversified Uploader
+base: core24
+version: "0.2.0"
+summary: Upload match photos to Wikimedia Commons by jersey number
+description: |
+  Commons Diversified Uploader helps sports photographers move their own
+  match photos to Wikimedia Commons, the free media archive behind Wikipedia.
+
+  Point the app at a folder of photos from one match. It reads the jersey
+  numbers and jersey colours in every photo on your computer, maps the numbers
+  to players through the team rosters on Wikipedia and Wikidata, proposes the
+  matching Commons categories and file names, and uploads the photos you have
+  reviewed.
+
+  * Recognition runs on your computer; photos leave it only when you upload.
+  * Remove the GPS location from uploaded files with one switch.
+  * Interrupted uploads continue where they stopped.
+  * Uploads carry structured data: depicted players, date, licence, author.
+  * Sign in with your Wikimedia account in the browser (OAuth); the app never
+    sees your password.
+  * Turkish and English interface.
+
+  The recognition model (about 1 GB) is downloaded on first use.
+
+  Community project; not affiliated with the Wikimedia Foundation.
+license: Apache-2.0
+website: https://github.com/HakanIST/commons-diversified-uploader-linux
+source-code: https://github.com/HakanIST/commons-diversified-uploader-linux
+issues: https://github.com/HakanIST/commons-diversified-uploader-linux/issues
+icon: data/tr.tall.CommonsDiversifiedUploader.png
+grade: stable
+confinement: strict
+platforms:
+  amd64:
+  arm64:
+
+slots:
+  # Lets the running app own its name on the session bus, so the browser can
+  # hand the sign-in result to the window that is already open.
+  session-name:
+    interface: dbus
+    bus: session
+    name: tr.tall.CommonsDiversifiedUploader
+
+apps:
+  commons-diversified-uploader:
+    command: opt/commons-diversified-uploader/commons-diversified-uploader
+    extensions: [gnome]
+    desktop: usr/share/applications/tr.tall.CommonsDiversifiedUploader.desktop
+    common-id: tr.tall.CommonsDiversifiedUploader
+    plugs: [home, removable-media, network, password-manager-service]
+    slots: [session-name]
+    environment:
+      # Outside the per-revision data, so a refresh does not copy the 1 GB model.
+      CDU_MODEL_DIR: $SNAP_USER_COMMON/models/Florence-2-base-ft
+
+parts:
+  app:
+    # The app is published by packaging/build-snap.sh before snapcraft runs.
+    plugin: dump
+    source: build/snap-app
+    organize:
+      "*": opt/commons-diversified-uploader/
+    stage-packages: [libicu74, libsecret-tools]
+  desktop:
+    plugin: nil
+    source: data
+    override-build: |
+      install -Dm644 tr.tall.CommonsDiversifiedUploader.png \
+        "$CRAFT_PART_INSTALL/usr/share/icons/hicolor/256x256/apps/tr.tall.CommonsDiversifiedUploader.png"
+      install -d "$CRAFT_PART_INSTALL/usr/share/applications"
+      sed 's|^Icon=.*|Icon=${SNAP}/usr/share/icons/hicolor/256x256/apps/tr.tall.CommonsDiversifiedUploader.png|' \
+        tr.tall.CommonsDiversifiedUploader.desktop \
+        > "$CRAFT_PART_INSTALL/usr/share/applications/tr.tall.CommonsDiversifiedUploader.desktop"
