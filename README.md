@@ -13,6 +13,15 @@ edition is in `commons-diversified-uploader-macos`.
 
 ## Installing
 
+From the [Snap Store](https://snapcraft.io/commons-diversified-uploader)
+(Ubuntu's App Center lists it too); updates arrive on their own:
+
+```sh
+sudo snap install commons-diversified-uploader
+```
+
+Or as a Debian package:
+
 Ubuntu 24.04 or newer (or another distribution with GTK 4.12 and
 libadwaita 1.5):
 
